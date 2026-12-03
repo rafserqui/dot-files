@@ -1,14 +1,20 @@
-% Add space in lists
-\let\toneitemize\itemize
-\let\ttwoitemize\enditemize
-\renewenvironment{itemize}{\toneitemize\addtolength{\itemsep}{1.35\baselineskip}}{\ttwoitemize}
-
-\let\toneenumer\enumerate
-\let\ttwoenumer\endenumerate
-\renewenvironment{enumerate}{\toneenumer\addtolength{\itemsep}{1.35\baselineskip}}{\ttwoenumer}
+% Add spacing after Beamer has parsed list options and selected the list font.
+\makeatletter
+\expandafter\patchcmd\csname\string\itemize\endcsname
+  {\beamer@cramped}
+  {\beamer@cramped\addtolength{\itemsep}{0.8\baselineskip}}
+  {}{\PackageError{clean_style_beamer}{Cannot patch itemize spacing}{Check the Beamer list implementation.}}
+\patchcmd{\beamer@enum@}
+  {\beamer@cramped}
+  {\beamer@cramped\addtolength{\itemsep}{0.8\baselineskip}}
+  {}{\PackageError{clean_style_beamer}{Cannot patch enumerate spacing}{Check the Beamer list implementation.}}
+\makeatother
 
 % Itemize w bullets
-\setbeamertemplate{itemize items}{$\circ$}
+\usepackage[fixed]{fontawesome5}
+\setbeamertemplate{itemize items}{\faDotCircle[regular]}
+\setbeamertemplate{itemize subitem}{\faLongArrowAltRight}
+\setbeamertemplate{itemize subsubitem}{\faLongArrowAltRight}
 
 % Font size of title
 \setbeamerfont{title}{size=\huge}
@@ -16,28 +22,32 @@
 %===========================================================
 % Color specifications
 %===========================================================
-%\definecolor{LightBlue}{HTML}{0494e7}       % Headings color
-%\definecolor{CitationsBlue}{HTML}{2B6684} 	 % Color for citations
-%\definecolor{LinksPink}{HTML}{ff0054}       % Color for links
-
-\definecolor{LightBlue}{HTML}{0077b6}
-\definecolor{LinksPink}{HTML}{2a9d8f}
-\definecolor{CitationsBlue}{HTML}{8ecae6}
+\definecolor{MainColor}{HTML}{0077b6}
+\definecolor{LinkColor}{HTML}{8338ec}
+\definecolor{CitationsColor}{HTML}{B50045}
 \definecolor{LightGray}{HTML}{818FB4}
+\definecolor{DiscreteCitation}{HTML}{3E3D40}
+\definecolor{AlertColor}{HTML}{FE5F55}
+\definecolor{BorderColor}{HTML}{E4572E}
 
 % Template for syntax highlighting
 \definecolor{BeigeBackground}{HTML}{fdf6e3}
 \definecolor{BlueKeyWord}{HTML}{268bd2}
 
-\setbeamercolor{palette primary}{bg=LightBlue,fg=white}
-\setbeamercolor{palette secondary}{bg=LightBlue,fg=white}
-\setbeamercolor{palette tertiary}{bg=LightBlue,fg=white}
-\setbeamercolor{palette quaternary}{bg=LightBlue,fg=white}
-\setbeamercolor{structure}{fg=LightBlue} % itemize, enumerate, etc
-\setbeamercolor{section in toc}{fg=LightBlue} % TOC sections
+\setbeamercolor{palette primary}{bg=MainColor,fg=white}
+\setbeamercolor{palette secondary}{bg=MainColor,fg=white}
+\setbeamercolor{palette tertiary}{bg=MainColor,fg=white}
+\setbeamercolor{palette quaternary}{bg=MainColor,fg=white}
+\setbeamercolor{structure}{fg=MainColor} % itemize, enumerate, etc
+\setbeamercolor{section in toc}{fg=MainColor} % TOC sections
 \setbeamercolor{background canvas}{bg=white}
-\setbeamercolor{button}{bg=white, fg=LightBlue}
-\setbeamercolor{alerted text}{fg=LightBlue}
+\setbeamercolor{button}{bg=white, fg=MainColor}
+\setbeamercolor{alerted text}{fg=AlertColor}
+
+\providecommand{\tbf}[1]{{\color{MainColor}\bfseries #1}}
+\usepackage{tcolorbox}
+\newtcolorbox{mblock}{colback=BorderColor!10,
+    colframe=BorderColor, boxsep=1pt, arc=2pt}
 
 %===========================================================
 % Numeration in environments
@@ -50,20 +60,23 @@
 \usepackage{appendixnumberbeamer}
 
 %===========================================================
-% Language and font settings
+% Fonts
 %===========================================================
-\usepackage[english,activeacute]{babel} % Language
-\usefonttheme{serif}
+\usefonttheme{professionalfonts}
+\usepackage[T1]{fontenc}
+\usepackage{inputenc}
 
-\usepackage{cochineal}
-\usepackage[utf8]{inputenc}				% Special symbols
-\usepackage[T1]{fontenc}				% T1 Encoding of font
-\usepackage{csquotes}
+%\usepackage[sfdefault,light]{FiraSans}
+% mathpazo also sets the text family, so select Source Serif afterward.
+\usepackage{mathpazo}
+\usepackage[default,regular,osf]{sourceserif}
+
+% --- Mono font --- %
+\renewcommand*{\ttdefault}{lmvtt}
 
 %===========================================================
 % Math font settings
 %===========================================================
-\usepackage{mathpazo}					% Math font
 \usepackage{amsmath,amsfonts,amssymb}	% Math symbols
 \usepackage{dsfont}						% Math symbols like R for reals...
 
@@ -76,17 +89,15 @@
     pdfauthor={},
     pdfsubject={},
     colorlinks = {true},
-    linkcolor = {LightBlue},
-    citecolor = {LinksPink},
-    urlcolor = {LinksPink},
-    filecolor = {LinksPink}
+    linkcolor = {MainColor},
+    citecolor = {CitationsColor},
+    urlcolor = {LinkColor},
+    filecolor = {LinkColor}
 }
 %===========================================================
 % Additional packages
 %===========================================================
 \usepackage{graphicx}
-\usepackage{tikz}
-\usetikzlibrary{decorations.markings}
 
 \usepackage{longtable}
 \usepackage{appendix}
@@ -98,8 +109,9 @@
         natbib=true,
         maxcitenames=2,
         uniquelist=false,
+        uniquename=false,
         backend=biber]{biblatex}
-\newcommand{\mkbibbracketscol}[1]{\textcolor{LinksPink}{\mkbibbrackets{#1}}}
+\newcommand{\mkbibbracketscol}[1]{\textcolor{CitationsColor}{\mkbibbrackets{#1}}}
 
 \renewbibmacro*{cite}{%
   \printtext[bibhyperref]{%
@@ -142,24 +154,14 @@
        {}%
      \usebibmacro{citeyear}}}
 
-% \renewbibmacro*{cite:shorthand}{%
-%   \printfield{shorthand}}
-% 
-% \renewbibmacro*{cite:label}{%
-%   \iffieldundef{label}
-%     {\printfield[citetitle]{labeltitle}}
-%     {\printfield{label}}}
-% 
-% \renewbibmacro*{cite:labeldate+extradate}{%
-%   \printlabeldateextra}
-% 
-% \DeclareCiteCommand{\parencite}[\mkbibbracketscol]
-%   {\usebibmacro{prenote}}
-%   {\usebibmacro{citeindex}%
-%    \usebibmacro{cite}}
-%   {\multicitedelim}
-%   {\usebibmacro{postnote}}
-
+\newcommand{\smallcite}[1]{%
+  {\footnotesize%
+   \begingroup
+     \hypersetup{citecolor=DiscreteCitation} % Local override
+     [#1]
+   \endgroup
+  }%
+}
 
 \usepackage[flushleft]{threeparttable}
 \usepackage{booktabs}
@@ -167,7 +169,11 @@
 \usepackage{float}
 \usepackage{caption}
 \usepackage{subcaption}
+\captionsetup{justification=centering}
 \usepackage{multicol}
+
+% Command for gray annotations
+\newcommand{\graytext}[1]{{\centering\footnotesize\textcolor{gray}{\texttt{#1}}\par}}
 
 %========================================================================================
 % Syntax highlighting for Matlab
@@ -205,51 +211,56 @@
 \lstset{style=MyMatlabStyle, basicstyle=\small\ttfamily}
 
 
-\setbeamertemplate{theorem}[ams style]
 \setbeamertemplate{theorems}[numbered]
 
+% Keep example theorem headings blue without changing ordinary example blocks.
+\addtobeamertemplate{theorem begin}{\setbeamercolor{block title example}{fg=MainColor}}{}
+
 \makeatletter
+    \theoremstyle{plain}
+    \@ifundefined{theorem}{%
     \ifbeamer@countsect
       \newtheorem{theorem}{\translate{Theorem}}[section]
     \else
       \newtheorem{theorem}{\translate{Theorem}}
     \fi
-    \newtheorem{corollary}{\translate{Corollary}}
-    \newtheorem{fact}{\translate{Fact}}
-    \newtheorem{lemma}{\translate{Lemma}}
-    \newtheorem{problem}{\translate{Problem}}
-    \newtheorem{solution}{\translate{Solution}}
+    }{}
+    \@ifundefined{corollary}{\newtheorem{corollary}{\translate{Corollary}}}{}
+    \@ifundefined{fact}{\newtheorem{fact}{\translate{Fact}}}{}
+    \@ifundefined{lemma}{\newtheorem{lemma}{\translate{Lemma}}}{}
+    \@ifundefined{problem}{\newtheorem{problem}{\translate{Problem}}}{}
+    \@ifundefined{solution}{\newtheorem{solution}{\translate{Solution}}}{}
 
     \theoremstyle{definition}
-    \newtheorem{definition}{\translate{Definition}}
-    \newtheorem{definitions}{\translate{Definitions}}
+    \@ifundefined{definition}{\newtheorem{definition}{\translate{Definition}}}{}
+    \@ifundefined{definitions}{\newtheorem{definitions}{\translate{Definitions}}}{}
 
     \theoremstyle{example}
-    \newtheorem{example}{\translate{Example}}
-    \newtheorem{examples}{\translate{Examples}}
-    \newtheorem{exercise}{Exercise}
+    \@ifundefined{example}{\newtheorem{example}{\translate{Example}}}{}
+    \@ifundefined{examples}{\newtheorem{examples}{\translate{Examples}}}{}
+    \@ifundefined{exercise}{\newtheorem{exercise}{Exercise}}{}
 
     \theoremstyle{plain}
-    \newtheorem{assumption}{Assumption}
+    \@ifundefined{assumption}{\newtheorem{assumption}{Assumption}}{}
 
-    \newtheorem{proposition}{\translate{Proposition}}
+    \@ifundefined{proposition}{\newtheorem{proposition}{\translate{Proposition}}}{}
     % Compatibility
-    \newtheorem{Beispiel}{Beispiel}
-    \newtheorem{Beispiele}{Beispiele}
+    \@ifundefined{Beispiel}{\newtheorem{Beispiel}{Beispiel}}{}
+    \@ifundefined{Beispiele}{\newtheorem{Beispiele}{Beispiele}}{}
     \theoremstyle{plain}
-    \newtheorem{Loesung}{L\"osung}
-    \newtheorem{Satz}{Satz}
-    \newtheorem{Folgerung}{Folgerung}
-    \newtheorem{Fakt}{Fakt}
-    \newenvironment{Beweis}{\begin{proof}[Beweis.]}{\end{proof}}
-    \newenvironment{Lemma}{\begin{lemma}}{\end{lemma}}
-    \newenvironment{Proof}{\begin{proof}}{\end{proof}}
-    \newenvironment{Theorem}{\begin{theorem}}{\end{theorem}}
-    \newenvironment{Problem}{\begin{problem}}{\end{problem}}
-    \newenvironment{Corollary}{\begin{corollary}}{\end{corollary}}
-    \newenvironment{Example}{\begin{example}}{\end{example}}
-    \newenvironment{Examples}{\begin{examples}}{\end{examples}}
-    \newenvironment{Definition}{\begin{definition}}{\end{definition}}
+    \@ifundefined{Loesung}{\newtheorem{Loesung}{L\"osung}}{}
+    \@ifundefined{Satz}{\newtheorem{Satz}{Satz}}{}
+    \@ifundefined{Folgerung}{\newtheorem{Folgerung}{Folgerung}}{}
+    \@ifundefined{Fakt}{\newtheorem{Fakt}{Fakt}}{}
+    \@ifundefined{Beweis}{\newenvironment{Beweis}{\begin{proof}[Beweis.]}{\end{proof}}}{}
+    \@ifundefined{Lemma}{\newenvironment{Lemma}{\begin{lemma}}{\end{lemma}}}{}
+    \@ifundefined{Proof}{\newenvironment{Proof}{\begin{proof}}{\end{proof}}}{}
+    \@ifundefined{Theorem}{\newenvironment{Theorem}{\begin{theorem}}{\end{theorem}}}{}
+    \@ifundefined{Problem}{\newenvironment{Problem}{\begin{problem}}{\end{problem}}}{}
+    \@ifundefined{Corollary}{\newenvironment{Corollary}{\begin{corollary}}{\end{corollary}}}{}
+    \@ifundefined{Example}{\newenvironment{Example}{\begin{example}}{\end{example}}}{}
+    \@ifundefined{Examples}{\newenvironment{Examples}{\begin{examples}}{\end{examples}}}{}
+    \@ifundefined{Definition}{\newenvironment{Definition}{\begin{definition}}{\end{definition}}}{}
 \makeatother
 
 
@@ -280,7 +291,9 @@
 \setbeamertemplate{section page}[mine]
 \setbeamertemplate{subsection page}[mine_sub]
 
-% Larger dot derivative
-\usepackage{accents}
-\newcommand*{\dt}[1]{%
-  \accentset{\mbox{\large\bfseries .}}{#1}}
+%===========================================================
+% Beamer Buttons
+%===========================================================
+\setbeamercolor{button}{bg = white}
+\setbeamerfont{button}{family = \ttfamily}
+\setbeamercolor{button border}{fg = MainColor}

@@ -53,7 +53,7 @@ quit_firefox() {
 
 case "$chosen" in
     "󰌾  Lock")
-        ~/.local/bin/start-gtklock
+        loginctl lock-session
         ;;
     "  Shutdown")
         quit_firefox

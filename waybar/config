@@ -27,7 +27,8 @@
         "spacing": 0,
         "modules": [
             "clock#time",
-            "clock#date"
+            "clock#date",
+            "custom/weather"
         ]
     },
     "group/connectivity": {
@@ -61,12 +62,25 @@
     "clock#time": {
         "interval": 1,
         "format": " {:%H:%M}",
-        "tooltip-format": "<big>{:%A, %d %B %Y}</big>\n<tt><small>{calendar}</small></tt>"
+        "tooltip-format": "{:%Y-%m-%d}"
     },
     "clock#date": {
         "interval": 60,
-        "format": " {:%d/%m}",
-        "tooltip-format": "{:%Y-%m-%d}"
+        "format": " {:%a %d-%b}",
+        "tooltip-format": "<big>{:%A, %d %B %Y}</big>\n<tt><small>{calendar}</small></tt>"
+    },
+
+    // Weather (Omarchy-style): left = forecast panel, right = notice, middle = refresh
+    // Super+Ctrl+Alt+W also shows the notice
+    "custom/weather": {
+        "exec": "~/.config/waybar/weather.sh",
+        "return-type": "json",
+        "interval": 900,
+        "signal": 8,
+        "tooltip": false,
+        "on-click": "~/.config/waybar/weather-popup.py",
+        "on-click-right": "~/.config/waybar/weather.sh --notify",
+        "on-click-middle": "pkill -RTMIN+8 waybar"
     },
 
     // Workspaces

@@ -78,14 +78,23 @@ keymap("n", "k", "gk", opts)
 
 -- Map keys for diagnostics
 keymap("n", "gl", ":lua vim.diagnostic.open_float()<CR>", opts)
--- keymap("n", "<leader>ww", ":lua vim.diagnostic.goto_next()<CR>", opts)
 
 -- Global config for how jump behaves
-vim.diagnostic.config({ jump = { float = true, }, })
-keymap("n", "<leader>ww", ":lua vim.diagnostic.jump()<CR>", opts)
+vim.diagnostic.config({
+    jump = {
+        on_jump = function(_, bufnr)
+            vim.diagnostic.open_float({
+                bufnr = bufnr,
+                scope = "cursor",
+                focus = false,
+            })
+        end,
+    },
+})
+keymap("n", "<leader>ww", ":lua vim.diagnostic.jump({ count = 1 })<CR>", opts)
 
 -- List of diagnostics
-keymap("n", "<space>q", ":lua vim.diagnostic.setloclist()<CR>", opts)
+keymap("n", "<leader>xx", ":lua vim.diagnostic.setloclist()<CR>", opts)
 
 -- Hide highlight after search
 keymap("n", "<Esc>", "<cmd>nohlsearch<CR>", opts)
@@ -96,7 +105,8 @@ keymap("n", "<leader>fb", ":lua vim.lsp.buf.format<CR>", opts)
 -- Find files and text
 keymap('n', '<leader>ff', ":Pick files<CR>", opts)
 keymap('n', '<leader>bb', ":Pick buffers<CR>", opts)
-keymap('n', '<leader>tt', ":Pick grep_live<CR>", opts)
+-- keymap('n', '<leader>tt', ":Pick grep_live<CR>", opts)
+keymap('n', '<leader>tt', ":Pick grep tool='rg' method='plain'<CR>", opts)
 
 -- NvimTree
 keymap("n", "<leader>e", ":NvimTreeToggle<CR>", opts)

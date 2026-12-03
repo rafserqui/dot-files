@@ -100,6 +100,9 @@ input type:touchpad {
     # Reload the configuration file
     bindsym $mod+Shift+c reload
 
+    # Weather notice (Omarchy-style)
+    bindsym $mod+Ctrl+Mod1+w exec ~/.config/waybar/weather.sh --notify
+
     # Exit sway (logs you out of your Wayland session)
     bindsym $mod+Shift+e exec swaynag -t warning -m 'You pressed the exit shortcut. Do you really want to exit sway? This will end your Wayland session.' -B 'Yes, exit sway' 'swaymsg exit'
 #
@@ -251,14 +254,14 @@ output * bg ~/Pictures/wallpapers/luca-bravo-ii5JY_46xH0-unsplash.jpg fill
 exec swaymsg 'workspace 1; exec ghostty'
 exec swaymsg 'workspace 2; exec firefox'
 
-# Bluetooth
-# exec_always blueman-applet
-
 # Wifi through a TUI with a floating window
 for_window [title="wifi-menu"] floating enable, resize set 1100 900
 
 # Bluetooth through a TUI with a floating window
 for_window [title="bluetooth-menu"] floating enable, resize set 1100 900
+
+# Audio picker through a TUI with a floating window
+for_window [title="pulsemixer"] floating enable, resize set 1100 900
 
 # Hide titlebar on windows:
 default_border pixel 2

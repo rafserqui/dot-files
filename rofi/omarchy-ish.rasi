@@ -8,7 +8,8 @@ configuration {
 }
 
 * {
-    font: "JetBrainsMono Nerd Font Mono 14";
+    // font: "JetBrainsMono Nerd Font Mono 14";
+    font: "iA Writer Mono S 14";
 
     bg: rgba(24, 24, 27, 95%);
     bg-solid: #18181b;

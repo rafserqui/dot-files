@@ -21,7 +21,7 @@ autoload -Uz compinit && compinit
 zstyle ':completion:*' matcher-list '' 'm:{a-zA-Z}={A-Za-z}'
 
 # Add alias for lvim
-alias -g lvim="NVIM_APPNAME=lvim $HOME/Downloads/nvim-linux-x86_64.appimage"
+alias -g lvim="NVIM_APPNAME=lvim $HOME/Applications/nvim-linux-x86_64.appimage"
 
 # Add alias for bat and lsd
 alias cat="bat"
@@ -71,3 +71,34 @@ alias spotify_user="rm -r ~/.var/app/com.spotify.Client/config/spotify"
 
 # Alias for turning off laptop screen
 alias toggle='swaymsg output eDP-1 toggle' 
+
+# Alias for output mixer and picker
+alias pulsemixer="/home/rafserqui/Downloads/pulsemixer"
+
+
+# >>> conda initialize >>>
+# !! Contents within this block are managed by 'conda init' !!
+__conda_setup="$('/home/rafserqui/anaconda3/bin/conda' 'shell.zsh' 'hook' 2> /dev/null)"
+if [ $? -eq 0 ]; then
+    eval "$__conda_setup"
+else
+    if [ -f "/home/rafserqui/anaconda3/etc/profile.d/conda.sh" ]; then
+        . "/home/rafserqui/anaconda3/etc/profile.d/conda.sh"
+    else
+        export PATH="/home/rafserqui/anaconda3/bin:$PATH"
+    fi
+fi
+unset __conda_setup
+# <<< conda initialize <<<
+
+source ~/.config/ipums/env
+
+# opencode
+export PATH=/home/rafserqui/.opencode/bin:$PATH
+
+# stata
+export PATH="/usr/local/stata19:$PATH"
+
+
+# Added by Antigravity CLI installer
+export PATH="/home/rafserqui/.local/bin:$PATH"

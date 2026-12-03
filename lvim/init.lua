@@ -9,6 +9,7 @@ vim.pack.add({
 	{ src = "https://github.com/lukas-reineke/indent-blankline.nvim" },
     { src = "https://github.com/nvim-mini/mini.icons" },
     { src = "https://github.com/nvim-tree/nvim-web-devicons" },
+    { src = 'https://github.com/ThorstenRhau/token', version = vim.version.range('*') },
 
 	-- Treesitter and LSP configs
 	{ src = "https://github.com/nvim-treesitter/nvim-treesitter", version = "main" },
@@ -27,7 +28,7 @@ vim.pack.add({
 	{ src = "https://github.com/jmbuhr/otter.nvim" },
 
 	-- Completion
-	{ src = "https://github.com/saghen/blink.cmp", version = "1.*" },
+	{ src = "https://github.com/saghen/blink.cmp", version = vim.version.range("1.*")},
 	{ src = "https://github.com/L3MON4D3/LuaSnip" },
 	{ src = "https://github.com/rafamadriz/friendly-snippets" },
 	{ src = "https://github.com/folke/lazydev.nvim" },
@@ -61,12 +62,24 @@ vim.lsp.enable({
 -- Require Julia config
 require("user.lsp_julia")
 
--- Colors
-require("rose-pine").setup({
-    variant = "moon",
-})
-vim.cmd("colorscheme rose-pine")
-vim.cmd(":hi statusline guibg=NONE")
+-- -- Colors
+-- require("rose-pine").setup({
+--     variant = "moon",
+-- })
+-- vim.cmd("colorscheme rose-pine")
+-- vim.cmd(":hi statusline guibg=NONE")
+
+-- Color token
+local token = require('token')
+
+---@type token.Config
+local config = {
+  transparent = false,
+  plugins = { gitsigns = true, snacks = true },
+}
+
+token.setup(config)
+vim.cmd.colorscheme('token-ultra') -- or 'token-ultra', 'token-flint', 'token-temper'
 
 -- Options and keymaps
 require("user.options")

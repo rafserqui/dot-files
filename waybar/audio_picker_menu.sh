@@ -1,2 +1,2 @@
 #!/bin/bash
-exec ghostty --title="pulsemixer" -e "$HOME/Downloads/pulsemixer"
+exec ghostty --title="pulsemixer" -e "$HOME/Applications/pulsemixer"
