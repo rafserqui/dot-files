@@ -6,15 +6,14 @@ outside the panel, or pressing Esc) closes it. Layout and icons follow
 omacom/omarchy shell/plugins/panels/weather: hero icon + temperature, the
 place with Feels/Wind/Humid, then the next three days from Open-Meteo.
 
-The place comes from weather.sh's cache, so LOCATION in weather.sh drives both.
+Data comes directly from weather.sh's shared Open-Meteo cache so the bar,
+panel, and notification always coincide.
 """
 import json
 import os
 import signal
 import subprocess
 import threading
-import time
-import urllib.request
 from datetime import date, datetime
 from pathlib import Path
 
@@ -26,13 +25,7 @@ gi.require_version("GtkLayerShell", "0.1")
 from gi.repository import Gdk, GLib, Gtk, GtkLayerShell  # noqa: E402
 
 HERE = Path(__file__).resolve().parent
-CACHE_DIR = Path(os.environ.get("XDG_CACHE_HOME") or Path.home() / ".cache")
-WTTR_CACHE = CACHE_DIR / "waybar-weather.json"            # written by weather.sh
-FORECAST_CACHE = CACHE_DIR / "waybar-weather-forecast.json"
 PIDFILE = Path(os.environ.get("XDG_RUNTIME_DIR") or "/tmp") / "waybar-weather-popup.pid"
-USER_AGENT = "waybar-weather/1.0"  # Open-Meteo answers curl/urllib's default UA with 403
-FORECAST_MAX_AGE = 10 * 60
-WTTR_MAX_AGE = 60 * 60
 
 CSS = b"""
 window { background-color: transparent; }
@@ -61,151 +54,43 @@ window { background-color: transparent; }
 """
 
 
-# ---- Icons: omarchy Model.js iconForCode / iconForOpenMeteoCode -------------
-
-def icon_for_wttr(code, night=False):
-    c = int(code or 0)
-    if c == 113:
-        return "" if night else ""
-    if c == 116:
-        return "" if night else ""
-    if c in (119, 122):
-        return ""
-    if c in (143, 248, 260):
-        return "" if night else ""
-    if c in (176, 263, 353):
-        return "" if night else ""
-    if c in (179, 227, 230, 323, 326, 368):
-        return "" if night else ""
-    if c in (182, 185, 281, 284, 311, 314, 317, 320, 350, 362, 365, 374, 377):
-        return ""
-    if c in (200, 386, 389, 392, 395):
-        return ""
-    if c in (266, 293, 296, 299, 302, 305, 308, 356, 359):
-        return ""
-    if c in (329, 332, 335, 338, 371):
-        return ""
-    return ""
-
-
-def icon_for_open_meteo(code, night=False):
-    c = int(code or 0)
-    if c == 0:
-        return icon_for_wttr(113, night)
-    if c in (1, 2):
-        return icon_for_wttr(116, night)
-    if c == 3:
-        return icon_for_wttr(119, night)
-    if c in (45, 48):
-        return icon_for_wttr(143, night)
-    if c in (51, 53, 55, 56, 57, 61):
-        return icon_for_wttr(266, night)
-    if c in (63, 65, 66, 67, 80, 81, 82):
-        return icon_for_wttr(308, night)
-    if c in (71, 73, 75, 77, 85, 86):
-        return icon_for_wttr(338, night)
-    if c in (95, 96, 99):
-        return icon_for_wttr(389, night)
-    return icon_for_wttr(119, night)
-
-
 # ---- Data ------------------------------------------------------------------
-
-def is_fresh(path, max_age):
-    try:
-        return time.time() - path.stat().st_mtime < max_age
-    except OSError:
-        return False
-
-
-def load_wttr():
-    """weather.sh's cached wttr.in report, refreshed first if missing or old."""
-    if not is_fresh(WTTR_CACHE, WTTR_MAX_AGE):
-        subprocess.run([str(HERE / "weather.sh")], capture_output=True, timeout=15)
-    return json.loads(WTTR_CACHE.read_text())
-
-
-def fetch_open_meteo(lat, lon):
-    try:
-        cached = json.loads(FORECAST_CACHE.read_text())
-        if is_fresh(FORECAST_CACHE, FORECAST_MAX_AGE) and cached.get("_query") == [lat, lon]:
-            return cached
-    except (OSError, ValueError):
-        pass
-    url = (
-        "https://api.open-meteo.com/v1/forecast"
-        f"?latitude={lat}&longitude={lon}"
-        "&daily=weather_code,temperature_2m_max,temperature_2m_min"
-        "&current=temperature_2m,apparent_temperature,relative_humidity_2m,"
-        "wind_speed_10m,weather_code,is_day"
-        "&forecast_days=4&timezone=auto"
-    )
-    req = urllib.request.Request(url, headers={"User-Agent": USER_AGENT})
-    with urllib.request.urlopen(req, timeout=6) as resp:
-        data = json.load(resp)
-    data["_query"] = [lat, lon]
-    FORECAST_CACHE.write_text(json.dumps(data))
-    return data
-
-
-def rnd(value):
-    return str(round(float(value)))
-
 
 def day_name(iso):
     return datetime.strptime(iso[:10], "%Y-%m-%d").strftime("%A").upper()
 
 
 def build_model():
-    """Everything the panel shows, from Open-Meteo, or wttr.in if that fails."""
-    wttr = load_wttr()
-    area = wttr["nearest_area"][0]
-    place = wttr.get("place") or area["areaName"][0]["value"]
+    """Load the shared Open-Meteo model via weather.sh (refreshing & syncing bar if stale)."""
+    res = subprocess.run(
+        [str(HERE / "weather.sh"), "--cache"],
+        capture_output=True,
+        text=True,
+        check=True,
+        timeout=15,
+    )
+    data = json.loads(res.stdout)
+    cur = data["current"]
     today = date.today().isoformat()
-    try:
-        om = fetch_open_meteo(area["latitude"], area["longitude"])
-        cur, daily = om["current"], om["daily"]
-        days = [
-            {
-                "name": day_name(d),
-                "icon": icon_for_open_meteo(daily["weather_code"][i]),
-                "max": rnd(daily["temperature_2m_max"][i]),
-                "min": rnd(daily["temperature_2m_min"][i]),
-            }
-            for i, d in enumerate(daily["time"])
-            if d > today
-        ][:3]
-        return {
-            "place": place,
-            "icon": icon_for_open_meteo(cur["weather_code"], int(cur["is_day"]) == 0),
-            "temp": rnd(cur["temperature_2m"]),
-            "feels": rnd(cur["apparent_temperature"]) + "°C",
-            "wind": rnd(cur["wind_speed_10m"]) + " km/h",
-            "humid": rnd(cur["relative_humidity_2m"]) + "%",
-            "days": days,
+    days = [
+        {
+            "name": day_name(d["date"]),
+            "icon": d["icon"],
+            "max": d["max"],
+            "min": d["min"],
         }
-    except Exception:
-        cur = wttr["current_condition"][0]
-        days = []
-        for d in wttr.get("weather", []):
-            if d["date"] <= today:
-                continue
-            noon = min(d["hourly"], key=lambda h: abs(int(h["time"]) - 1200))
-            days.append({
-                "name": day_name(d["date"]),
-                "icon": icon_for_wttr(noon["weatherCode"]),
-                "max": d["maxtempC"],
-                "min": d["mintempC"],
-            })
-        return {
-            "place": place,
-            "icon": icon_for_wttr(cur["weatherCode"]),
-            "temp": cur["temp_C"],
-            "feels": cur["FeelsLikeC"] + "°C",
-            "wind": cur["windspeedKmph"] + " km/h",
-            "humid": cur["humidity"] + "%",
-            "days": days[:3],
-        }
+        for d in data.get("days", [])
+        if d["date"] > today
+    ][:3]
+    return {
+        "place": data["place"],
+        "icon": cur["icon"],
+        "temp": cur["temp"],
+        "feels": cur["feels"],
+        "wind": cur["wind"],
+        "humid": cur["humid"],
+        "days": days,
+    }
 
 
 # ---- UI --------------------------------------------------------------------

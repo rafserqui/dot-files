@@ -54,7 +54,8 @@
         "spacing": 0,
         "modules": [
             "idle_inhibitor",
-            "tray"
+            "tray",
+            "sway/language"
         ]
     },
 
@@ -66,7 +67,7 @@
     },
     "clock#date": {
         "interval": 60,
-        "format": " {:%a %d-%b}",
+        "format": " {:%d/%m}",
         "tooltip-format": "<big>{:%A, %d %B %Y}</big>\n<tt><small>{calendar}</small></tt>"
     },
 
@@ -80,7 +81,7 @@
         "tooltip": false,
         "on-click": "~/.config/waybar/weather-popup.py",
         "on-click-right": "~/.config/waybar/weather.sh --notify",
-        "on-click-middle": "pkill -RTMIN+8 waybar"
+        "on-click-middle": "~/.config/waybar/weather.sh --refresh"
     },
 
     // Workspaces
@@ -201,6 +202,13 @@
     "tray": {
         "icon-size": 14,
         "spacing": 6
+    },
+
+    "sway/language": {
+        "format": "{}",
+        "format-en": "US",
+        "format-es": "ES",
+        "min-length": 2
     },
 
     "custom/power": {
